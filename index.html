@@ -110,6 +110,10 @@ legend,.f>label{font-weight:700;font-size:16px;padding:0;margin-bottom:8px;displ
 .back{background:none;color:var(--blue);padding-inline:14px}.back:hover{background:var(--tint)}
 .fail{background:#fdecea;border-radius:11px;padding:13px 15px;margin-top:14px;font-size:16px}
 .hp{position:absolute;left:-9999px}
+/* Google rating: read from the listing on 23 December 2026, update when it changes */
+.rate{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:44px;margin-top:18px;font-size:16px;line-height:1.35;text-decoration:none}.rate:hover span+span{text-decoration:underline}
+.stars{font-size:21px;letter-spacing:1px;line-height:1;background:linear-gradient(90deg,var(--sun) 98%,#b9c6de 98%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.rate.dark .stars{background-image:linear-gradient(90deg,#d98a00 98%,#b9c6de 98%)}.rate.dark{margin-top:10px}
 
 .stats{padding:0 max(5vw,18px)}
 .stats .in{position:relative;z-index:2;margin-top:-44px;background:#fff;border-radius:20px;box-shadow:0 24px 60px -22px #0a255066;padding:28px clamp(20px,3vw,44px) 20px}
@@ -225,6 +229,7 @@ footer{padding-bottom:104px}header .btn{display:none}
 <div class="say">
 <h1>Study abroad consultants in Bangalore, from first call to visa</h1>
 <p class="lead">Tell us where you want to study. A counsellor from our MG Road office will call you about courses, costs and visas. Counselling is free of cost.</p>
+<a class="rate" data-t="google_reviews" href="https://www.google.com/maps?cid=6811112117511870124" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><span><b>4.9 out of 5</b> from 64 Google reviews</span></a>
 <div class="cta"><a class="btn line" data-t="whatsapp" href="https://api.whatsapp.com/send?phone=917338298725&text=Hi%2C%20I%20want%20to%20study%20abroad%20and%20would%20like%20to%20speak%20to%20a%20counsellor.">Chat on WhatsApp</a><a class="btn line" href="#destinations">Explore destinations</a></div>
 <p id="spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="place" aria-live="polite">Golden Gate Bridge, San Francisco</span></p>
 </div>
@@ -260,6 +265,7 @@ footer{padding-bottom:104px}header .btn{display:none}
 <label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
 <label class="ok"><input type="checkbox" id="consent" aria-describedby="ec"><span>I agree that Expert Education may contact me by phone, WhatsApp or email about my enquiry. <a href="https://experteducation.com/india/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></span></label><p class="err" id="ec"></p>
 <div class="go"><button class="btn back" type="button" id="back">Back</button><button class="btn" id="send">Request my free call</button></div>
+<a class="rate dark" data-t="google_reviews" href="https://www.google.com/maps?cid=6811112117511870124" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><span><b>4.9 out of 5</b> from 64 Google reviews</span></a>
 <div class="fail" id="fail" role="alert" hidden>Your request didn't go through. <a id="wa" href="https://api.whatsapp.com/send?phone=917338298725" target="_blank" rel="noopener"><b>Send it on WhatsApp</b></a> or call <a href="tel:+918296485484"><b>82964 85484</b></a>.</div>
 </div>
 </form>
@@ -401,6 +407,7 @@ footer{padding-bottom:104px}header .btn{display:none}
 
 <section class="band visit light" id="visit"><div class="in">
 <div><h2>Visit our study abroad office on MG Road</h2>
+<a class="rate dark" data-t="google_reviews" href="https://www.google.com/maps?cid=6811112117511870124" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><span><b>4.9 out of 5</b> from 64 Google reviews</span></a>
 <address>
 <div><b>Expert Education &amp; Visa Services, Bengaluru</b>Unit 207, 2nd Floor, Barton Centre,<br>84 Mahatma Gandhi Road, Bengaluru, Karnataka 560001</div>
 <div>Near MG Road metro station, on the Purple Line from Whitefield, Indiranagar and Vijayanagar.</div>
