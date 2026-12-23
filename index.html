@@ -533,6 +533,8 @@ document.addEventListener('click',e=>{
     if(!$('s2').hidden)step(1)}
   if(a.dataset.n)interest=a.dataset.n;
   if(a.dataset.t)dl({event:'contact_click',method:a.dataset.t});
+  const via=a.protocol==='tel:'?'call':a.hostname==='api.whatsapp.com'?'whatsapp':'';
+  if(via&&window.fbq)fbq('track','Contact',{method:via});   // Meta Pixel: WhatsApp and Call clicks
 });
 
 const mobile=v=>{const d=v.replace(/\D/g,'').replace(/^(?:0+|91(?=\d{10}$))/,'');return /^[6-9]\d{9}$/.test(d)?'+91'+d:''};
