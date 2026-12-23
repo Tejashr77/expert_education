@@ -247,7 +247,7 @@ footer{padding-bottom:104px}header .btn{display:none}
 <div class="card" id="enquire">
 <form id="lead" novalidate>
 <h2 id="ft">Get a free call back</h2>
-<div class="prog" aria-live="polite"><span id="pt">Step 1 of 2</span><i class="on"></i><i id="p2"></i></div>
+<div class="prog" aria-live="polite"><span id="pt">Step 1 of 3</span><i class="on"></i><i id="p2"></i><i id="p3"></i></div>
 <div id="s1">
 <fieldset><legend>Where do you want to study?</legend><div class="chips" id="dest-chips">
 <label><input type="radio" name="country" value="Australia"><span>Australia</span></label>
@@ -266,6 +266,14 @@ footer{padding-bottom:104px}header .btn{display:none}
 <div class="f"><label for="when">When do you want to start?</label><select id="when" name="when"></select></div>
 <p class="err" id="e1" role="alert"></p>
 <div class="go"><button class="btn" type="button" id="next">Continue</button></div>
+</div>
+<div id="sq" hidden>
+<div class="f"><label for="marks">Your latest marks (or equivalent)</label><select id="marks" name="marks" aria-describedby="eq"><option value="">Choose one</option><option>Below 50%</option><option>50% to 54%</option><option>55% to 64%</option><option>65% to 74%</option><option>75% or more</option></select></div>
+<div class="f"><label for="budget">Yearly budget for fees and living costs</label><select id="budget" name="budget" aria-describedby="eq"><option value="">Choose one</option><option>Under ₹10 lakh</option><option>₹10 to 15 lakh</option><option>₹15 to 25 lakh</option><option>₹25 lakh or more</option><option>Not sure yet</option></select></div>
+<div class="f"><label for="english">Are you comfortable speaking English?</label><select id="english" name="english" aria-describedby="eq"><option value="">Choose one</option><option>Yes</option><option>I am improving it</option><option>Not yet</option></select></div>
+<div class="f"><label for="test">IELTS or PTE</label><select id="test" name="test" aria-describedby="eq"><option value="">Choose one</option><option>Already taken</option><option>Preparing or booked</option><option>Not started</option></select></div>
+<p class="err" id="eq" role="alert"></p>
+<div class="go"><button class="btn back" type="button" id="backq">Back</button><button class="btn" type="button" id="nextq">Continue</button></div>
 </div>
 <div id="s2" hidden>
 <div class="f"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="80" aria-describedby="en"><p class="err" id="en"></p></div>
@@ -517,20 +525,29 @@ const places=()=>{                  // follow-up choices for the chosen country
   $('sub').hidden=!p;$('sl').textContent=c==='Europe'?'Which countries in Europe? Pick any':`Which cities in ${/^U/.test(c)?'the '+c:c}? Pick any`;
   $('sc').innerHTML=(p||[]).map(n=>`<label><input type="checkbox" name="place" value="${n}"><span>${n}</span></label>`).join('');
 };
-const step=(n,focus)=>{$('s1').hidden=n!==1;$('s2').hidden=n!==2;$('p2').classList.toggle('on',n===2);$('pt').textContent=`Step ${n} of 2`;if(focus)(n===2?$('name'):$('next')).focus()};
+const step=(n,focus)=>{['s1','sq','s2'].forEach((s,i)=>{$(s).hidden=i!==n-1});$('p2').classList.toggle('on',n>1);$('p3').classList.toggle('on',n>2);$('pt').textContent=`Step ${n} of 3`;if(focus)$(['next','marks','name'][n-1]).focus()};
 const val=n=>(new FormData(form).get(n)||'').toString().trim();
 const forward=()=>{
   if(!val('country')||!val('level')){$('e1').textContent=!val('country')?'Choose a country, or "Not sure yet".':'Choose a study level.';return}
   $('e1').textContent='';step(2,true);dl({event:'lead_step_1',country:val('country'),level:val('level')});
 };
-$('next').onclick=forward;$('back').onclick=()=>step(1,true);
-form.addEventListener('change',()=>{$('e1').textContent='';places()});
+const ASK={marks:'your latest marks',budget:'a yearly budget',english:'an answer about English',test:'your IELTS or PTE status'};
+const forwardq=()=>{
+  const k=Object.keys(ASK).find(k=>!val(k));
+  for(const n in ASK)$(n).setAttribute('aria-invalid',n===k);
+  if(k){$('eq').textContent=`Choose ${ASK[k]}.`;$(k).focus();return}
+  $('eq').textContent='';step(3,true);dl({event:'lead_step_2'});
+};
+// Priority lead: 55%+, English fine or improving, and ₹15 lakh+ a year (₹10 lakh+ for Europe). Change the limits here.
+const priority=()=>/^(55|65|75)%/.test(val('marks'))&&/^(Yes|I am)/.test(val('english'))&&(val('country')==='Europe'?/^₹(10|15|25)/:/^₹(15|25)/).test(val('budget'));
+$('next').onclick=forward;$('nextq').onclick=forwardq;$('backq').onclick=()=>step(1,true);$('back').onclick=()=>step(2,true);
+form.addEventListener('change',()=>{$('e1').textContent=$('eq').textContent='';for(const n in ASK)$(n).removeAttribute('aria-invalid');places()});
 
 document.addEventListener('click',e=>{
   const a=e.target.closest('a');if(!a)return;
   if(a.dataset.c){const r=form.querySelector(`[name=country][value="${a.dataset.c}"]`);if(r)r.checked=true;places();
     if(a.dataset.p){const k=form.querySelector(`[name=place][value="${a.dataset.p}"]`);if(k)k.checked=true}
-    if(!$('s2').hidden)step(1)}
+    if($('s1').hidden)step(1)}
   if(a.dataset.n)interest=a.dataset.n;
   if(a.dataset.t)dl({event:'contact_click',method:a.dataset.t});
   const via=a.protocol==='tel:'?'call':a.hostname==='api.whatsapp.com'?'whatsapp':'';
@@ -550,25 +567,27 @@ for(const k in tests)$(k).addEventListener('input',()=>{if($(k).getAttribute('ar
 form.addEventListener('submit',async e=>{
   e.preventDefault();
   if(!$('s1').hidden)return forward();
+  if(!$('sq').hidden)return forwardq();
   const wrong=Object.keys(tests).filter(k=>tests[k]());
   if(wrong.length)return $(wrong[0]).focus();
   if(val('website'))return;
   const q=new URLSearchParams(location.search);
   const utm=['utm_source','utm_medium','utm_campaign','utm_term'].filter(k=>q.get(k)).map(k=>`${k}=${q.get(k).slice(0,80)}`).join(', ');
   const where=new FormData(form).getAll('place').join(', ');
-  const message=[`Country: ${val('country')}${where?` (${where})`:''}`,`Level: ${val('level')}`,`Start: ${val('when')}`,`Best time to call: ${val('slot')}`,interest&&`Also asked about: ${interest}`,utm&&`Campaign: ${utm}`].filter(Boolean).join(' | ');
+  const message=[`Country: ${val('country')}${where?` (${where})`:''}`,`Level: ${val('level')}`,`Start: ${val('when')}`,`Marks: ${val('marks')}`,`Budget: ${val('budget')}`,`English: ${val('english')}`,`IELTS/PTE: ${val('test')}`,`Best time to call: ${val('slot')}`,interest&&`Also asked about: ${interest}`,utm&&`Campaign: ${utm}`].filter(Boolean).join(' | ');
   const lead={name:val('name'),email:val('email'),phone:mobile(val('phone')),message,source:'bangalore'};
+  const top=priority();
   $('send').disabled=true;$('send').textContent='Sending…';$('fail').hidden=true;
   try{
     const mail={
-      _subject:`New student enquiry: ${lead.name} (${val('country')})`,_template:'table',
-      Name:lead.name,Phone:lead.phone,email:lead.email,Country:val('country'),Places:where||'Not chosen','Study level':val('level'),
+      _subject:`${top?'PRIORITY lead':'New student enquiry'}: ${lead.name} (${val('country')})`,_template:'table',
+      Name:lead.name,Phone:lead.phone,email:lead.email,Country:val('country'),Places:where||'Not chosen','Study level':val('level'),Priority:top?'Yes, call first':'No',Marks:val('marks'),'Yearly budget':val('budget'),'Comfortable in English':val('english'),'IELTS or PTE':val('test'),
       'Wants to start':val('when'),'Best time to call':val('slot'),'Also asked about':interest||'-',Campaign:utm||'-'
     };
     const sent=await Promise.allSettled([sendMail(mail),...(live?[post(ENDPOINT,lead)]:[])]);
     if(sent[0].status==='rejected')console.warn('Enquiry email:',sent[0].reason);
     if(!sent.some(s=>s.status==='fulfilled'))throw Error('not sent');
-    if(window.fbq)fbq('track','Lead');
+    if(window.fbq){fbq('track','Lead');if(top)fbq('trackCustom','QualifiedLead')}
     dl({event:'generate_lead',country:val('country'),level:val('level')});
     if(live)history.pushState({},'','/thank-you'); // keeps existing thank-you conversion triggers working
     const s=val('slot');
